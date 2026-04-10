@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu Auxílio VIP - Key System</title>
+    <style>
+        :root {
+            --bg-dark: #050505;
+            --panel-bg: #0d0d0d;
+            --border-color: #DA8CFF; 
+            --text-color: #D17BFF;   
+            --glow: 0 0 15px rgba(218, 140, 255, 0.4);
+            --text-dim: #666;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* --- Raios Sincronizados --- */
+        .thunder-background {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0;
+        }
+        .thunder-background svg {
+            position: absolute; stroke: var(--text-color);
+            stroke-width: 2; fill: none;
+            filter: drop-shadow(0 0 8px rgba(209, 123, 255, 0.8));
+            opacity: 0; animation: thunderStrike 3s infinite linear;
+        }
+        @keyframes thunderStrike {
+            0% { opacity: 0; transform: translateY(-30px); }
+            5% { opacity: 1; }
+            7% { opacity: 0.2; }
+            8% { opacity: 1; }
+            12% { opacity: 0; transform: translateY(0); }
+            100% { opacity: 0; }
+        }
+        .t-left { width: 250px; height: 100%; left: 5%; animation-delay: 0s; }
+        .t-center { width: 300px; height: 100%; left: 50%; transform: translateX(-50%); animation-delay: 1s; }
+        .t-right { width: 250px; height: 100%; right: 5%; animation-delay: 2s; }
+
+        #key-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 100; backdrop-filter: blur(5px);
+        }
+        .key-box {
+            width: 380px;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 25px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: var(--glow), inset 0 0 10px rgba(218, 140, 255, 0.1);
+        }
+        .key-box h2 { color: var(--text-color); margin: 0 0 10px 0; text-transform: uppercase; letter-spacing: 2px; font-size: 26px; }
+        .key-box p { color: var(--text-dim); font-size: 13px; margin-bottom: 25px; }
+        .key-box input { width: 100%; padding: 15px; background: #000; border: 1px solid #1a1a1a; border-radius: 12px; color: white; text-align: center; margin-bottom: 20px; outline: none; font-size: 14px; transition: 0.3s; }
+        .btn-login { background: var(--border-color); color: white; border: none; padding: 15px; border-radius: 12px; cursor: pointer; font-weight: bold; width: 100%; text-transform: uppercase; font-size: 14px; box-shadow: var(--glow); transition: 0.3s; }
+
+        .container { width: 500px; height: 520px; background: var(--panel-bg); border: 2px solid var(--border-color); border-radius: 25px; display: none; box-shadow: var(--glow); overflow: hidden; position: relative; z-index: 10; }
+        .sidebar { width: 90px; background: #080808; border-right: 1px solid #1a1a1a; display: flex; flex-direction: column; align-items: center; padding-top: 30px; }
+        .nav-btn { width: 55px; height: 55px; margin-bottom: 18px; border-radius: 15px; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: 0.3s; }
+        .nav-btn svg { width: 28px; height: 28px; stroke: var(--text-dim); fill: none; stroke-width: 1.5; }
+        .nav-btn.active { background: var(--border-color); box-shadow: var(--glow); }
+        .nav-btn.active svg { stroke: white; }
+        .content-area { flex: 1; padding: 30px; display: flex; flex-direction: column; }
+        .header h2 { margin: 0; color: var(--text-color); font-size: 24px; text-transform: uppercase; }
+        .header p { margin: 2px 0 25px; font-size: 11px; color: var(--text-dim); }
+        .tab-content { display: none; flex-direction: column; height: 100%; }
+        .tab-content.active { display: flex; }
+        .row { background: #121212; padding: 22px; border-radius: 18px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border: 1px solid #1a1a1a; }
+        .switch { width: 46px; height: 22px; background: #2a2a2a; border-radius: 15px; position: relative; cursor: pointer; transition: 0.3s; }
+        .switch.on { background: var(--border-color); box-shadow: 0 0 8px var(--border-color); }
+        .switch::after { content: ''; position: absolute; width: 16px; height: 16px; background: white; border-radius: 50%; top: 3px; left: 4px; transition: 0.2s; }
+        .switch.on::after { left: 26px; }
+        .slider-box { background: #121212; padding: 22px; border-radius: 18px; border: 1px solid #1a1a1a; margin-bottom: 12px; }
+        input[type="range"] { width: 100%; accent-color: var(--border-color); margin-top: 15px; }
+        .btn-inject { background: var(--border-color); color: white; border: none; padding: 18px; border-radius: 18px; width: 100%; box-sizing: border-box; font-weight: bold; margin-bottom: 12px; cursor: pointer; font-size: 15px; text-transform: uppercase; text-decoration: none; display: flex; justify-content: center; align-items: center; box-shadow: var(--glow); }
+        
+        .console { background: black; color: #ff4444; font-family: monospace; padding: 15px; font-size: 11px; border-radius: 12px; flex-grow: 1; border: 1px solid #1a1a1a; margin-top: 5px; overflow-y: auto; position: relative;}
+        
+        #status-led { width: 8px; height: 8px; background: #333; border-radius: 50%; position: absolute; top: 15px; right: 15px; transition: 0.3s; }
+
+        .footer { margin-top: auto; text-align: center; font-size: 11px; color: var(--text-dim); }
+        .footer span { color: var(--text-color); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="thunder-background">
+        <svg class="t-left" viewBox="0 0 100 300" preserveAspectRatio="none"><polyline points="40,0 30,30 50,60 20,100 60,150 30,200 50,250 40,300" /></svg>
+        <svg class="t-center" viewBox="0 0 100 300" preserveAspectRatio="none"><polyline points="50,0 45,50 55,100 45,150 55,200 50,300" /></svg>
+        <svg class="t-right" viewBox="0 0 100 300" preserveAspectRatio="none"><polyline points="60,0 70,30 50,60 80,100 40,150 70,200 50,250 60,300" /></svg>
+    </div>
+
+    <div id="key-screen">
+        <div class="key-box">
+            <h2>AUXÍLIO VIP</h2>
+            <p>SISTEMA DE ACESSO RESTRITO</p>
+            <input type="text" id="key-input" placeholder="INSIRA SUA CHAVE">
+            <button class="btn-login" onclick="checkKey()">AUTENTICAR</button>
+            <p id="error-msg" style="color: #ff4444; margin-top: 15px; display: none; font-weight: bold;">CHAVE INCORRETA!</p>
+        </div>
+    </div>
+
+    <div class="container" id="main-menu">
+        <div class="sidebar">
+            <div class="nav-btn active" onclick="openTab(event, 'aim')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg></div>
+            <div class="nav-btn" onclick="openTab(event, 'lanterna')"><svg viewBox="0 0 24 24"><path d="M13 2H9a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zM9 6h6m-6 4h6"/></svg></div>
+            <div class="nav-btn" onclick="openTab(event, 'medidor')"><svg viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M4.2 4.2l2.8 2.8m10 10l2.8 2.8M2 12h4m12 0h4M4.2 19.8l2.8-2.8m10-10l2.8-2.8"/></svg></div>
+            <div class="nav-btn" onclick="openTab(event, 'escudo')"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4" stroke="white" stroke-width="2"/></svg></div>
+            <div class="nav-btn" onclick="openTab(event, 'raio')"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        </div>
+
+        <div class="content-area">
+            <div id="aim" class="tab-content active">
+                <div class="header"><h2>AIMBOT</h2><p>Configurações de mira</p></div>
+                <div class="row"><span>Aimbot</span><div class="switch" onclick="executeFunc('AIMBOT', this)"></div></div>
+                <div class="row"><span>Aumentar Precisão</span><div class="switch" onclick="executeFunc('PRECISION', this)"></div></div>
+                <div class="slider-box">
+                    <div style="display:flex; justify-content:space-between"><span>FOV</span><span id="fov" style="color:var(--text-color)">0</span></div>
+                    <input type="range" min="0" max="20" value="0" oninput="document.getElementById('fov').innerText=this.value">
+                </div>
+            </div>
+
+            <div id="lanterna" class="tab-content">
+                <div class="header"><h2>ARMA</h2><p>Ajustes de tiro</p></div>
+                <div class="row"><span>Sem Recuo</span><div class="switch" onclick="executeFunc('RECOIL', this)"></div></div>
+                <div class="row"><span>Aumentar Precisão</span><div class="switch" onclick="executeFunc('PRECISION_GUN', this)"></div></div>
+            </div>
+
+            <div id="medidor" class="tab-content">
+                <div class="header"><h2>DIVERSOS</h2><p>Performance do jogo</p></div>
+                <div class="row"><span>Forçar 120 FPS</span><div class="switch" id="sw-head" onclick="setTargetMode('head', this)"></div></div>
+                <div class="row"><span>Otimização Rápida</span><div class="switch" id="sw-neck" onclick="setTargetMode('neck', this)"></div></div>
+            </div>
+
+            <div id="escudo" class="tab-content">
+                <div class="header"><h2>PROTEÇÃO</h2><p>Nível de segurança</p></div>
+                <div class="slider-box">
+                    <div style="display:flex; justify-content:space-between"><span>Nível de Proteção</span><span id="prot" style="color:var(--text-color)">0</span></div>
+                    <input type="range" min="0" max="100" value="0" oninput="document.getElementById('prot').innerText=this.value">
+                </div>
+            </div>
+
+            <div id="raio" class="tab-content">
+                <div class="header"><h2>INJEÇÃO</h2><p>Terminal VIP</p></div>
+                <a href="freefire://" class="btn-inject" onclick="executeFunc('INJECT', this)">INJETAR NO FF NORMAL</a>
+                <a href="freefiremax://" class="btn-inject" onclick="executeFunc('INJECT', this)">INJETAR NO FF MAX</a>
+                <div class="console" id="console-log">
+                    <div id="status-led"></div>
+                    [SISTEMA] Aguardando comando...
+                </div>
+            </div>
+
+            <div class="footer">Todos os direitos reservados<br><span>@Maki_ffx1</span> & <span>@zhffz_ffx</span></div>
+        </div>
+    </div>
+
+    <script>
+        /* --- MOTOR SOLDADO: TARGET SELECTOR (DIVERSOS) --- */
+        const MakiTargetSelector = {
+            targets: {
+                head: { offset: -25, smooth: 0.05, label: "CAPA_RETO", color: "#ff00ea" },
+                neck: { offset: -12, smooth: 0.08, label: "ESTÁVEL_PEITO", color: "#bc13fe" }
+            },
+            currentMode: "head", lastY: 0,
+            applyPriority: function(inputY) {
+                let selected = this.targets[this.currentMode];
+                let targetY = inputY + selected.offset;
+                let deltaY = targetY - this.lastY;
+                if (Math.abs(deltaY) > 5) targetY = this.lastY + (deltaY * selected.smooth);
+                this.lastY = targetY;
+                return { y: targetY.toFixed(5), mode: selected.label };
+            }
+        };
+
+        /* --- MOTOR SOLDADO: ZERO RECOIL (ARMA) --- */
+        const MakiNoRecoil = {
+            recoilIntensity: 0.0, shakeReduction: 0.95, isFiring: false,
+            stabilize: function(dX, dY) {
+                let cX = Math.abs(dX) < 1.5 ? dX * 0.05 : dX;
+                let cY = dY < 0 ? dY * this.recoilIntensity : dY;
+                if (this.isFiring) { 
+                    const led = document.getElementById('status-led');
+                    if(led) { led.style.background = "#bc13fe"; led.style.boxShadow = "0 0 10px #bc13fe"; }
+                }
+                return { x: cX, y: cY };
+            }
+        };
+
+        /* --- MOTOR SOLDADO: FULL PRECISION 5X --- */
+        const MakiFullEngine = {
+            multiplier: 5.0, smoothness: 0.08, antiDownedActive: true,
+            currentPos: { x: 0, y: 0 }, lastValidY: 0,
+            execute: function(inputX, inputY) {
+                let screenHeight = window.innerHeight;
+                let targetY = inputY;
+                if (this.antiDownedActive && inputY > (screenHeight * 0.65)) {
+                    targetY = this.lastValidY || (screenHeight * 0.5);
+                } else { this.lastValidY = inputY; }
+                let dX = (inputX - this.currentPos.x);
+                let dY = (targetY - this.currentPos.y);
+                this.currentPos.x += (dX / this.multiplier) * this.smoothness;
+                this.currentPos.y += (dY / this.multiplier) * this.smoothness;
+                return { x: this.currentPos.x.toFixed(5), y: this.currentPos.y.toFixed(5) };
+            },
+            stop: function() { this.currentPos = { x: 0, y: 0 }; this.lastValidY = 0; }
+        };
+
+        let activeMods = { precision: false, recoil: false, target: false };
+
+        function checkKey() {
+            if(document.getElementById('key-input').value === "Key-legit-maki-zh") {
+                document.getElementById('key-screen').style.display = 'none';
+                document.getElementById('main-menu').style.display = 'flex';
+            } else { document.getElementById('error-msg').style.display = 'block'; }
+        }
+
+        function openTab(evt, tabName) {
+            let contents = document.getElementsByClassName("tab-content");
+            for (let i = 0; i < contents.length; i++) contents[i].style.display = "none";
+            let btns = document.getElementsByClassName("nav-btn");
+            for (let i = 0; i < btns.length; i++) btns[i].classList.remove("active");
+            document.getElementById(tabName).style.display = "flex";
+            evt.currentTarget.classList.add("active");
+        }
+
+        // --- DIVERSOS: AGORA PODE ATIVAR AS DUAS JUNTAS ---
+        function setTargetMode(mode, el) {
+            const isActive = el.classList.toggle('on');
+            if (isActive) {
+                MakiTargetSelector.currentMode = mode;
+                activeMods.target = true;
+            } else {
+                if (!document.getElementById('sw-head').classList.contains('on') && 
+                    !document.getElementById('sw-neck').classList.contains('on')) {
+                    activeMods.target = false;
+                }
+            }
+            const log = document.getElementById('console-log');
+            log.innerHTML = `<div id="status-led"></div><span style="color:#DA8CFF">[ACT]</span> ${mode === 'head' ? '120 FPS' : 'OTIMIZAÇÃO'} ATIVADA.`;
+        }
+
+        function executeFunc(type, el) {
+            const log = document.getElementById('console-log');
+            const isActive = el.classList.toggle('on');
+            if (type === 'PRECISION' || type === 'PRECISION_GUN') activeMods.precision = isActive;
+            if (type === 'RECOIL') activeMods.recoil = isActive;
+            log.innerHTML = `<div id="status-led"></div><span style="color:#DA8CFF">[ACT]</span> ${type} INJETADO COM SUCESSO.`;
+        }
+
+        // --- EVENTOS DE TOQUE INTEGRADOS ---
+        document.addEventListener('touchstart', () => { if(activeMods.recoil) MakiNoRecoil.isFiring = true; });
+        document.addEventListener('touchend', () => { 
+            MakiNoRecoil.isFiring = false; 
+            const led = document.getElementById('status-led');
+            if(led) { led.style.background = "#333"; led.style.boxShadow = "none"; }
+            MakiFullEngine.stop();
+        });
+
+        document.addEventListener('touchmove', (e) => {
+            const tx = e.touches[0].clientX;
+            const ty = e.touches[0].clientY;
+            if(activeMods.target) MakiTargetSelector.applyPriority(ty);
+            if(activeMods.precision) MakiFullEngine.execute(tx, ty);
+            if(activeMods.recoil) MakiNoRecoil.stabilize(tx, ty);
+        });
+    </script>
+</body>
+</html>
